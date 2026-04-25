@@ -1,0 +1,580 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+
+:root {
+  --cyan: #00ffff;
+  --purple: #7c3aed;
+  --gold: #FFD700;
+  --gold-alt: #FFA500;
+  --bg: #0f0f0f;
+  --card-size: 100px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: white;
+  text-align: center;
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ========================= */
+/* CURSOR NEON — apenas desktop */
+/* ========================= */
+.cursor {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  background: rgba(0,255,255,0.3);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 20px cyan, 0 0 40px cyan;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  /* Escondido por padrão em touch devices — JS ativa só no mouse */
+  display: none;
+}
+
+/* ========================= */
+/* LOADING */
+/* ========================= */
+#loading {
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: cyan;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-family: 'Orbitron', monospace;
+  z-index: 100;
+}
+
+/* ========================= */
+/* ELEMENTOS DE JOGO — ocultos por padrão */
+/* ========================= */
+#gameArea {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 12px 32px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: 2.2rem;
+  margin-top: 16px;
+  text-shadow: 0 0 20px cyan;
+  color: cyan;
+}
+
+#status {
+  font-size: 1.1rem;
+  margin: 6px 0;
+  color: rgba(255,255,255,0.6);
+}
+
+#ai {
+  font-size: 1rem;
+  min-height: 24px;
+  color: rgba(0,255,255,0.8);
+  margin: 4px 0;
+}
+
+/* ========================= */
+/* INFO BAR */
+/* ========================= */
+.info {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+
+.info span {
+  font-size: 1.1rem;
+  color: var(--cyan);
+  font-family: 'Orbitron', monospace;
+  font-size: 0.85rem;
+}
+
+/* ========================= */
+/* CANVAS */
+/* ========================= */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ========================= */
+/* MENU */
+/* ========================= */
+#menu {
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: cyan;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  z-index: 9;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+#menu h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  color: cyan;
+  text-shadow: 0 0 20px cyan, 0 0 40px cyan;
+  margin-bottom: 10px;
+}
+
+#userWelcome {
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 10px;
+  max-width: 320px;
+}
+
+#menu button {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  padding: 14px 40px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg, cyan, blue);
+  color: black;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+  box-shadow: 0 0 15px cyan;
+  animation: pulse 2s infinite;
+  width: 100%;
+  max-width: 280px;
+}
+
+#menu button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 25px cyan, 0 0 50px blue;
+}
+
+#menu button:active {
+  transform: scale(0.96);
+}
+
+@keyframes pulse {
+  0%  { box-shadow: 0 0 10px cyan; }
+  50% { box-shadow: 0 0 30px cyan; }
+  100%{ box-shadow: 0 0 10px cyan; }
+}
+
+/* Botão logout */
+.logout-btn {
+  background: transparent !important;
+  border: 2px solid cyan !important;
+  color: cyan !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.logout-btn:hover {
+  background: rgba(255,0,0,0.15) !important;
+  border-color: #ff4444 !important;
+  color: #ff4444 !important;
+  box-shadow: none !important;
+}
+
+/* ========================= */
+/* GRID DE CARTAS */
+/* ========================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--card-size), 1fr));
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 0 12px;
+  width: 100%;
+  max-width: 700px;
+}
+
+/* ========================= */
+/* CARTAS */
+/* ========================= */
+.card {
+  width: var(--card-size);
+  height: var(--card-size);
+  perspective: 1000px;
+  cursor: pointer;
+  justify-self: center;
+  transition: transform 0.15s;
+}
+
+.card:hover {
+  transform: scale(1.08) rotate(2deg);
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+.card.flip .inner {
+  transform: rotateY(180deg);
+}
+
+.front, .back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.front {
+  background: #222;
+  box-shadow: 0 0 10px cyan;
+}
+
+.back {
+  background: linear-gradient(45deg, cyan, purple);
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #1a1a1a;
+}
+
+/* Cartas douradas — nível 3 */
+.golden .front {
+  background: #1a1a1a;
+  box-shadow: 0 0 15px rgba(255,215,0,0.5);
+  border: 2px solid var(--gold);
+}
+
+.golden .back {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%);
+  box-shadow: 0 0 25px #FFD700, 0 0 50px rgba(255,215,0,0.6);
+  border: 3px solid var(--gold);
+  color: #1a1a1a;
+  font-weight: bold;
+  font-size: 2.2rem;
+}
+
+.golden:hover .front {
+  box-shadow: 0 0 30px #FFD700, 0 0 60px rgba(255,215,0,0.7);
+}
+
+/* ========================= */
+/* TELA DE VITÓRIA */
+/* ========================= */
+#winScreen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #000 40%, #020617 100%);
+  color: cyan;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 20;
+  animation: fadeIn 0.6s ease;
+  padding: 24px 20px;
+  overflow-y: auto;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(1.05); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+#winScreen h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.6rem, 5vw, 3rem);
+  text-shadow: 0 0 20px cyan, 0 0 40px cyan;
+}
+
+#winScreen p {
+  font-size: clamp(1rem, 3.5vw, 1.5rem);
+  text-shadow: 0 0 10px cyan;
+  text-align: center;
+}
+
+#winScreen button {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1rem, 4vw, 1.6rem);
+  padding: 16px 44px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(45deg, cyan, blue);
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 20px cyan, 0 0 40px blue;
+  transition: 0.3s;
+  animation: glowPulse 1.5s infinite;
+  width: 100%;
+  max-width: 300px;
+}
+
+#winScreen button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 30px cyan, 0 0 60px blue;
+}
+
+#winScreen button:active {
+  transform: scale(0.95);
+}
+
+@keyframes glowPulse {
+  0%  { box-shadow: 0 0 15px cyan; }
+  50% { box-shadow: 0 0 40px cyan, 0 0 80px blue; }
+  100%{ box-shadow: 0 0 15px cyan; }
+}
+
+/* ========================= */
+/* TELA COMPLETA — NÍVEL OURO */
+/* ========================= */
+#completeScreen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #1a1a00 0%, #000 70%);
+  color: var(--gold);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 25;
+  animation: fadeInGold 0.8s ease;
+  padding: 24px 20px;
+  overflow-y: auto;
+}
+
+#completeScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,215,0,0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(255,215,0,0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+@keyframes fadeInGold {
+  from { opacity: 0; transform: scale(1.1); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+#completeScreen h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.4rem, 4.5vw, 2.8rem);
+  text-shadow: 0 0 20px #FFD700, 0 0 40px #FFA500;
+  animation: goldPulse 2s infinite;
+  text-align: center;
+}
+
+@keyframes goldPulse {
+  0%, 100% { text-shadow: 0 0 20px #FFD700, 0 0 40px #FFA500; }
+  50%       { text-shadow: 0 0 40px #FFD700, 0 0 80px #FFA500; }
+}
+
+#completeScreen p {
+  font-size: clamp(1rem, 3.5vw, 1.5rem);
+  color: #FFF8DC;
+  text-shadow: 0 0 10px #FFD700;
+  text-align: center;
+}
+
+#completeScreen button {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1rem, 4vw, 1.8rem);
+  padding: 18px 50px;
+  border: 3px solid var(--gold);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%);
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 30px #FFD700, 0 0 60px rgba(255,215,0,0.5);
+  transition: 0.3s;
+  animation: buttonGoldPulse 1.5s infinite;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 320px;
+}
+
+#completeScreen button::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.5) 50%, transparent 60%);
+  animation: buttonShimmer 2s infinite;
+}
+
+@keyframes buttonShimmer {
+  0%   { transform: translateX(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) rotate(45deg); }
+}
+
+@keyframes buttonGoldPulse {
+  0%  { box-shadow: 0 0 30px #FFD700; }
+  50% { box-shadow: 0 0 60px #FFD700, 0 0 100px rgba(255,165,0,0.6); }
+  100%{ box-shadow: 0 0 30px #FFD700; }
+}
+
+#completeScreen button:hover {
+  transform: scale(1.1);
+}
+
+#completeScreen button:active {
+  transform: scale(0.95);
+}
+
+/* ========================= */
+/* CONFETTI E PARTÍCULAS */
+/* ========================= */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  top: -10px;
+  opacity: 0.9;
+  z-index: 9999;
+  animation: fall linear forwards;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+.particle {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  animation: explode 1s ease-out forwards;
+}
+
+@keyframes explode {
+  to { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+}
+
+/* ========================= */
+/* 📱 TABLET (≤ 1024px) */
+/* ========================= */
+@media (max-width: 1024px) {
+  :root { --card-size: 90px; }
+
+  .grid {
+    max-width: 600px;
+    gap: 10px;
+  }
+}
+
+/* ========================= */
+/* 📱 MOBILE GRANDE (≤ 768px) */
+/* ========================= */
+@media (max-width: 768px) {
+  :root { --card-size: 72px; }
+
+  .cursor { display: none !important; }
+
+  body { overflow-x: hidden; }
+
+  h1 { font-size: 1.7rem; }
+  #status { font-size: 0.95rem; }
+
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-size), 1fr));
+    gap: 7px;
+    padding: 0 8px;
+    max-width: 100%;
+  }
+
+  .back { font-size: 1.5rem; }
+  .golden .back { font-size: 1.6rem; }
+
+  .info {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .info span { font-size: 0.8rem; }
+}
+
+/* ========================= */
+/* 📱 MOBILE PEQUENO (≤ 480px) */
+/* ========================= */
+@media (max-width: 480px) {
+  :root { --card-size: 60px; }
+
+  h1 { font-size: 1.4rem; }
+
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-size), 1fr));
+    gap: 5px;
+    padding: 0 6px;
+  }
+
+  .back { font-size: 1.1rem; }
+  .golden .back { font-size: 1.2rem; }
+
+  .info {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #gameArea { padding: 10px 8px 24px; }
+}
+
+/* ========================= */
+/* 📱 MOBILE MUITO PEQUENO (≤ 360px) */
+/* ========================= */
+@media (max-width: 360px) {
+  :root { --card-size: 52px; }
+
+  h1 { font-size: 1.2rem; }
+  .back { font-size: 0.9rem; }
+}
+
+/* ========================= */
+/* 📱 NÍVEIS ALTOS — força card menor em telas pequenas */
+/* Evita scroll lateral nos níveis 7-10 em mobile        */
+/* ========================= */
+@media (max-width: 480px) {
+  .grid.level-high {
+    --card-size: 52px;
+    grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .grid.level-high {
+    --card-size: 46px;
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  }
+}
