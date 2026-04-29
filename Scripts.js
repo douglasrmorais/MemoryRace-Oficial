@@ -6,10 +6,15 @@ const aiEl      = document.getElementById("ai");
 const cursor    = document.getElementById("cursor");
 const gameArea  = document.getElementById("gameArea");
 
+// ========================= 
+// CONFIGURAÇÃO DE NÍVEIS
+// =========================
+const TOTAL_LEVELS = 10; // Número máximo de fases do jogo
+
 let level = 1;
 let cards = [];
 
-// Pares por nível: 4, 6, 8, 10, 12, 14, 16, 18, 20, 22 → total 44 cartas no nível 10
+// Pares por nível: 4, 6, 8, 10, 12, 14, 16, 18, 20, 22
 const levelConfig = [4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
 
 // 22 símbolos únicos — suficientes para o nível 10 (22 pares)
@@ -25,7 +30,8 @@ let score  = 0;
 let time   = 0;
 let timer;
 
-let currentUser = null;
+let currentUser      = null;
+let currentSessionId = null;
 
 // =========================
 // 🖱️ CURSOR — só aparece se o usuário usa mouse
@@ -46,7 +52,7 @@ document.addEventListener("touchstart", () => {
 }, { passive: true });
 
 // =========================
-// 🔐 SISTEMA DE LOGIN
+// 🔐 SISTEMA DE LOGIN (SessionId)
 // =========================
 window.onload = () => {
   setTimeout(() => {
@@ -56,17 +62,23 @@ window.onload = () => {
 };
 
 function checkLogin() {
-  const savedUser = localStorage.getItem("memoryrace_user");
+  let sessao = null;
+  try {
+    sessao = JSON.parse(localStorage.getItem("memoryrace_sessao_atual"));
+  } catch(e) { sessao = null; }
 
-  if (!savedUser) {
+  if (!sessao || !sessao.sessionId) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = savedUser;
+  currentUser      = sessao.nome;
+  currentSessionId = sessao.sessionId;
 
-  const savedLevel = localStorage.getItem("memoryrace_level_" + currentUser);
-  level = savedLevel ? parseInt(savedLevel) : 1;
+  // Lê o nível salvo, nunca deixa passar do TOTAL_LEVELS
+  const savedLevel = localStorage.getItem("memoryrace_level_" + currentSessionId);
+  level = savedLevel ? Math.min(parseInt(savedLevel), TOTAL_LEVELS) : 1;
+  if (isNaN(level) || level < 1) level = 1;
 
   showMenu();
 }
@@ -76,10 +88,11 @@ function showMenu() {
   document.getElementById("menu").style.display = "flex";
 
   const userWelcome = document.getElementById("userWelcome");
-  const savedLevel  = localStorage.getItem("memoryrace_level_" + currentUser);
+  const savedLevel  = localStorage.getItem("memoryrace_level_" + currentSessionId);
+  const lvl         = savedLevel ? Math.min(parseInt(savedLevel), TOTAL_LEVELS) : 1;
 
-  if (savedLevel && parseInt(savedLevel) > 1) {
-    userWelcome.textContent = `Bem-vindo de volta, ${currentUser}! Você está no nível ${savedLevel}`;
+  if (lvl > 1) {
+    userWelcome.textContent = `Bem-vindo de volta, ${currentUser}! Você está no nível ${lvl}`;
   } else {
     userWelcome.textContent = `Bem-vindo, ${currentUser}!`;
   }
@@ -87,8 +100,9 @@ function showMenu() {
 
 function logout() {
   clearInterval(timer);
-  currentUser = null;
-  localStorage.removeItem("memoryrace_user");
+  localStorage.removeItem("memoryrace_sessao_atual");
+  currentUser      = null;
+  currentSessionId = null;
   window.location.href = "login.html";
 }
 
@@ -99,8 +113,9 @@ function startGame() {
   document.getElementById("menu").style.display = "none";
   gameArea.style.display = "flex";
 
-  const savedLevel = localStorage.getItem("memoryrace_level_" + currentUser);
-  level = savedLevel ? parseInt(savedLevel) : 1;
+  const savedLevel = localStorage.getItem("memoryrace_level_" + currentSessionId);
+  level = savedLevel ? Math.min(parseInt(savedLevel), TOTAL_LEVELS) : 1;
+  if (isNaN(level) || level < 1) level = 1;
 
   score = 0;
   time  = 0;
@@ -132,7 +147,6 @@ function startTimer() {
 function generateGame() {
   grid.innerHTML = "";
 
-  // Marca o grid para CSS adaptar card-size em mobile nos níveis altos
   if (level >= 7) {
     grid.classList.add("level-high");
   } else {
@@ -147,7 +161,6 @@ function generateGame() {
   const totalCards = cards.length;
   const columns    = Math.ceil(Math.sqrt(totalCards));
 
-  // Define colunas fixas apenas no desktop
   if (window.innerWidth > 768) {
     grid.style.gridTemplateColumns = `repeat(${columns}, var(--card-size, 100px))`;
   } else {
@@ -157,7 +170,7 @@ function generateGame() {
   cards.forEach(symbol => {
     const card = document.createElement("div");
     card.classList.add("card");
-    if (level >= 8) card.classList.add("golden"); // últimos 3 níveis são dourados
+    if (level >= 8) card.classList.add("golden");
 
     card.innerHTML = `
       <div class="inner">
@@ -230,12 +243,23 @@ function checkWin() {
   lock = true;
   clearInterval(timer);
 
-  if (level === 10) {
+  if (level >= TOTAL_LEVELS) {
     showCompleteScreen();
   } else {
     const m = String(Math.floor(time / 60)).padStart(2, "0");
     const s = String(time % 60).padStart(2, "0");
     document.getElementById("finalTime").textContent = `Seu tempo: ${m}:${s}`;
+
+    // Preenche o recorde na tela de vitória intermediária
+    const keyWin  = "bestTime_" + currentSessionId + "_level_" + level;
+    const bestWin = localStorage.getItem(keyWin);
+    if (bestWin) {
+      const bm = String(Math.floor(parseInt(bestWin) / 60)).padStart(2, "0");
+      const bs = String(parseInt(bestWin) % 60).padStart(2, "0");
+      document.getElementById("best-win").textContent = `Recorde anterior: ${bm}:${bs}`;
+    } else {
+      document.getElementById("best-win").textContent = "";
+    }
 
     document.querySelector("#winScreen h2").textContent = "🏆 Você venceu!";
     document.getElementById("nextBtn").style.display    = "block";
@@ -260,19 +284,20 @@ function showCompleteScreen() {
   const s = String(time % 60).padStart(2, "0");
   document.getElementById("completeFinalTime").textContent = `Seu tempo: ${m}:${s}`;
 
-  const key  = "bestTime_" + (currentUser || "guest") + "_level_10";
+  const key  = "bestTime_" + currentSessionId + "_level_" + TOTAL_LEVELS;
   const best = localStorage.getItem(key);
 
   if (!best || time < parseInt(best)) {
     localStorage.setItem(key, time);
     document.getElementById("completeBest").textContent = "🥇 Novo recorde!";
   } else {
-    const bm = String(Math.floor(best / 60)).padStart(2, "0");
-    const bs = String(best % 60).padStart(2, "0");
+    const bm = String(Math.floor(parseInt(best) / 60)).padStart(2, "0");
+    const bs = String(parseInt(best) % 60).padStart(2, "0");
     document.getElementById("completeBest").textContent = `Recorde: ${bm}:${bs}`;
   }
 
-  if (currentUser) localStorage.removeItem("memoryrace_level_" + currentUser);
+  // Reseta o progresso de nível para que ao jogar novamente comece do 1
+  localStorage.setItem("memoryrace_level_" + currentSessionId, 1);
 
   document.getElementById("completeScreen").style.display = "flex";
   finalGoldExplosion();
@@ -283,7 +308,8 @@ function showCompleteScreen() {
 // ➜ PRÓXIMO NÍVEL
 // =========================
 function nextLevel() {
-  if (level >= 10) return;
+  // Proteção: nunca avança além do TOTAL_LEVELS
+  if (level >= TOTAL_LEVELS) return;
 
   level++;
   score = 0;
@@ -304,24 +330,42 @@ function nextLevel() {
 }
 
 // =========================
-// 🔄 REINICIAR
+// 🔄 REINICIAR — volta ao menu sem deslogar, reseta nível para 1
 // =========================
 function restartGame() {
   clearInterval(timer);
-  localStorage.removeItem("memoryrace_user");
-  currentUser = null;
-  window.location.href = "login.html";
+
+  // Reseta apenas o nível, mantendo o usuário logado
+  level = 1;
+  if (currentSessionId) {
+    localStorage.setItem("memoryrace_level_" + currentSessionId, 1);
+  }
+
+  score = 0;
+  time  = 0;
+  first = second = null;
+  lock  = false;
+
+  document.getElementById("winScreen").style.display      = "none";
+  document.getElementById("completeScreen").style.display = "none";
+  document.body.style.background = "#000";
+
+  showMenu();
 }
 
 // =========================
 // 💾 PROGRESSO E RECORDE
 // =========================
 function saveProgress() {
-  if (currentUser) localStorage.setItem("memoryrace_level_" + currentUser, level);
+  if (currentSessionId) {
+    // Garante que nunca salva além do TOTAL_LEVELS
+    const lvSave = Math.min(level, TOTAL_LEVELS);
+    localStorage.setItem("memoryrace_level_" + currentSessionId, lvSave);
+  }
 }
 
 function saveScore(t) {
-  const key  = "bestTime_" + (currentUser || "guest") + "_level_" + level;
+  const key  = "bestTime_" + currentSessionId + "_level_" + level;
   const best = localStorage.getItem(key);
 
   if (!best || t < parseInt(best)) {
@@ -335,7 +379,7 @@ function saveScore(t) {
 }
 
 function loadBestTime() {
-  const key  = "bestTime_" + (currentUser || "guest") + "_level_" + level;
+  const key  = "bestTime_" + currentSessionId + "_level_" + level;
   const best = localStorage.getItem(key);
 
   if (best) {

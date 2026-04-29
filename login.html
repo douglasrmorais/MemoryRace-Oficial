@@ -20,7 +20,6 @@
       position: relative;
     }
 
-    /* Grade animada de fundo */
     body::before {
       content: '';
       position: fixed;
@@ -38,7 +37,6 @@
       100% { transform: translateY(60px); }
     }
 
-    /* Brilhos de fundo */
     .bg-glow {
       position: fixed;
       border-radius: 50%;
@@ -68,7 +66,6 @@
       to   { transform: translate(-80px, -60px); }
     }
 
-    /* Container principal */
     .login-container {
       position: relative;
       z-index: 10;
@@ -83,7 +80,6 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Caixa do login */
     .login-box {
       background: rgba(10, 10, 20, 0.85);
       border: 1px solid rgba(0, 255, 255, 0.2);
@@ -98,7 +94,6 @@
       overflow: hidden;
     }
 
-    /* Linha decorativa no topo */
     .login-box::before {
       content: '';
       position: absolute;
@@ -107,7 +102,6 @@
       background: linear-gradient(90deg, transparent, cyan, transparent);
     }
 
-    /* Ícone / logo */
     .logo-wrap {
       text-align: center;
       margin-bottom: 32px;
@@ -154,7 +148,6 @@
       margin-top: 4px;
     }
 
-    /* Separador */
     .divider {
       display: flex;
       align-items: center;
@@ -174,7 +167,6 @@
       letter-spacing: 0.1em;
     }
 
-    /* Label */
     label {
       display: block;
       font-size: 0.78rem;
@@ -185,13 +177,13 @@
       margin-bottom: 8px;
     }
 
-    /* Input */
     .input-wrap {
       position: relative;
       margin-bottom: 20px;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    input[type="password"] {
       width: 100%;
       padding: 14px 18px;
       background: rgba(255,255,255,0.04);
@@ -206,17 +198,125 @@
       letter-spacing: 0.05em;
     }
 
-    input[type="text"]::placeholder {
+    input[type="text"]::placeholder,
+    input[type="password"]::placeholder {
       color: rgba(255,255,255,0.2);
     }
 
-    input[type="text"]:focus {
+    input[type="text"]:focus,
+    input[type="password"]:focus {
       border-color: rgba(0,255,255,0.5);
       background: rgba(0,255,255,0.04);
       box-shadow: 0 0 0 3px rgba(0,255,255,0.08);
     }
 
-    /* Botão entrar */
+    /* Campo de senha com botão olho */
+    .password-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .password-wrap input {
+      width: 100%;
+      padding: 14px 48px 14px 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,255,255,0.15);
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.1rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+      letter-spacing: 0.05em;
+    }
+
+    .password-wrap input:focus {
+      border-color: rgba(0,255,255,0.5);
+      background: rgba(0,255,255,0.04);
+      box-shadow: 0 0 0 3px rgba(0,255,255,0.08);
+    }
+
+    .password-wrap input::placeholder {
+      color: rgba(255,255,255,0.2);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: rgba(0,255,255,0.5);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+
+    .toggle-pass:hover { color: cyan; }
+
+    /* Regras da senha */
+    .password-rules {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rule {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule::before {
+      content: '○';
+      font-size: 0.7rem;
+      transition: content 0.3s;
+    }
+
+    .rule.ok {
+      color: rgba(0,255,255,0.8);
+    }
+
+    .rule.ok::before {
+      content: '✔';
+      color: cyan;
+    }
+
+    /* Barra de força */
+    .strength-wrap {
+      margin-bottom: 20px;
+    }
+
+    .strength-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.4s, background 0.4s;
+    }
+
+    .strength-label {
+      font-size: 0.73rem;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.08em;
+      min-height: 16px;
+      transition: color 0.3s;
+    }
+
     .btn-enter {
       width: 100%;
       padding: 15px;
@@ -234,6 +334,13 @@
       overflow: hidden;
     }
 
+    .btn-enter:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
     .btn-enter::after {
       content: '';
       position: absolute;
@@ -243,14 +350,13 @@
       transition: opacity 0.2s;
     }
 
-    .btn-enter:hover {
+    .btn-enter:not(:disabled):hover {
       transform: translateY(-2px);
       box-shadow: 0 8px 30px rgba(0,255,255,0.4);
     }
-    .btn-enter:hover::after { opacity: 1; }
-    .btn-enter:active { transform: translateY(0) scale(0.98); }
+    .btn-enter:not(:disabled):hover::after { opacity: 1; }
+    .btn-enter:not(:disabled):active { transform: translateY(0) scale(0.98); }
 
-    /* Erro */
     .error-msg {
       min-height: 20px;
       font-size: 0.85rem;
@@ -261,7 +367,15 @@
       transition: opacity 0.3s;
     }
 
-    /* Rodapé da caixa */
+    .success-msg {
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: cyan;
+      text-align: center;
+      margin-top: 14px;
+      letter-spacing: 0.03em;
+    }
+
     .login-footer {
       text-align: center;
       margin-top: 28px;
@@ -270,7 +384,6 @@
       letter-spacing: 0.05em;
     }
 
-    /* Cursor customizado */
     .cursor {
       position: fixed;
       width: 16px; height: 16px;
@@ -283,7 +396,6 @@
       z-index: 9999;
     }
 
-    /* Responsivo */
     @media (max-width: 480px) {
       .login-box { padding: 36px 24px; }
       .logo-title { font-size: 1.3rem; }
@@ -320,9 +432,33 @@
         />
       </div>
 
-      <button class="btn-enter" onclick="entrar()">ENTRAR NO JOGO</button>
+      <label for="password">Senha</label>
+      <div class="password-wrap">
+        <input
+          type="password"
+          id="password"
+          placeholder="Crie uma senha..."
+          maxlength="32"
+          autocomplete="off"
+        />
+        <button class="toggle-pass" onclick="toggleSenha()" type="button" tabindex="-1">👁</button>
+      </div>
 
-      <div class="error-msg" id="errorMsg"></div>
+      <div class="password-rules">
+        <div class="rule" id="rule-len">Mínimo 8 caracteres</div>
+        <div class="rule" id="rule-letter">Pelo menos 1 letra</div>
+        <div class="rule" id="rule-number">Pelo menos 1 número</div>
+      </div>
+
+      <div class="strength-wrap">
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-label" id="strengthLabel"></div>
+      </div>
+
+      <button class="btn-enter" id="btnEntrar" onclick="entrar()" disabled>ENTRAR NO JOGO</button>
+
+      <div class="error-msg"   id="errorMsg"></div>
+      <div class="success-msg" id="successMsg"></div>
 
       <div class="login-footer">
         Seu progresso é salvo automaticamente
@@ -339,42 +475,108 @@
       c.style.top  = e.clientY + "px";
     });
 
-    // Enter no input
-    document.getElementById("username").addEventListener("keydown", e => {
-      if (e.key === "Enter") entrar();
-    });
+    // Enter nos inputs
+    document.getElementById("username").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("password").focus(); });
+    document.getElementById("password").addEventListener("keydown", e => { if (e.key === "Enter") entrar(); });
+    document.getElementById("password").addEventListener("input", validarSenha);
 
-    // Função de login
+    function toggleSenha() {
+      const input = document.getElementById("password");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function validarSenha() {
+      const senha = document.getElementById("password").value;
+
+      const temLen    = senha.length >= 8;
+      const temLetra  = /[a-zA-ZÀ-ÿ]/.test(senha);
+      const temNumero = /[0-9]/.test(senha);
+
+      document.getElementById("rule-len").classList.toggle("ok", temLen);
+      document.getElementById("rule-letter").classList.toggle("ok", temLetra);
+      document.getElementById("rule-number").classList.toggle("ok", temNumero);
+
+      const valida = temLen && temLetra && temNumero;
+      document.getElementById("btnEntrar").disabled = !valida;
+
+      // Força da senha
+      let forca = 0;
+      if (temLen)                 forca++;
+      if (temLetra)               forca++;
+      if (temNumero)              forca++;
+      if (/[A-Z]/.test(senha))    forca++;
+      if (/[^a-zA-Z0-9]/.test(senha)) forca++;
+      if (senha.length >= 12)     forca++;
+
+      const fill  = document.getElementById("strengthFill");
+      const label = document.getElementById("strengthLabel");
+      const levels = [
+        { pct: "0%",   cor: "transparent",                label: "" },
+        { pct: "20%",  cor: "#ff4444",                    label: "Muito fraca" },
+        { pct: "35%",  cor: "#ff6b35",                    label: "Fraca" },
+        { pct: "55%",  cor: "#ffaa00",                    label: "Média" },
+        { pct: "75%",  cor: "cyan",                       label: "Boa" },
+        { pct: "90%",  cor: "#00ff88",                    label: "Forte" },
+        { pct: "100%", cor: "#00ff88",                    label: "Forte 🔒" },
+      ];
+      const lv = levels[Math.min(forca, 6)];
+      fill.style.width      = lv.pct;
+      fill.style.background = lv.cor;
+      label.textContent     = lv.label;
+      label.style.color     = lv.cor;
+    }
+
     function entrar() {
-      const input    = document.getElementById("username");
-      const errorMsg = document.getElementById("errorMsg");
-      const username = input.value.trim();
+      const username = document.getElementById("username").value.trim();
+      const senha    = document.getElementById("password").value;
+
+      document.getElementById("errorMsg").textContent   = "";
+      document.getElementById("successMsg").textContent = "";
 
       if (username.length < 2) {
         mostrarErro("Nome deve ter pelo menos 2 caracteres.");
         return;
       }
-      if (username.length > 20) {
-        mostrarErro("Nome deve ter no máximo 20 caracteres.");
+      if (!/[a-zA-Z0-9À-ÿ]/.test(username)) {
+        mostrarErro("Nome inválido.");
         return;
       }
 
-      // Salva sessão
-      localStorage.setItem("memoryrace_user", username);
+      // Banco de usuários: { "NomeSenha||hash": { sessionId, nome, criadoEm } }
+      const chave = username + "||" + senha;
 
-      // Se não houver progresso salvo (jogo zerado ou primeira vez), força nível 1
-      const savedLevel = localStorage.getItem("memoryrace_level_" + username);
-      if (!savedLevel) {
-        localStorage.setItem("memoryrace_level_" + username, 1);
+      let usuarios = {};
+      try {
+        usuarios = JSON.parse(localStorage.getItem("memoryrace_usuarios") || "{}");
+      } catch(e) { usuarios = {}; }
+
+      if (usuarios[chave]) {
+        // Usuário já existe — retorna com o mesmo sessionId
+        const sessao = { nome: username, sessionId: usuarios[chave].sessionId };
+        localStorage.setItem("memoryrace_sessao_atual", JSON.stringify(sessao));
+        mostrarSucesso("✅ Bem-vindo de volta, " + username + "! Entrando...");
+      } else {
+        // Novo usuário — cria sessionId único
+        const sessionId = "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+        usuarios[chave] = { sessionId, nome: username, criadoEm: Date.now() };
+        localStorage.setItem("memoryrace_usuarios", JSON.stringify(usuarios));
+
+        const sessao = { nome: username, sessionId };
+        localStorage.setItem("memoryrace_sessao_atual", JSON.stringify(sessao));
+        localStorage.setItem("memoryrace_level_" + sessionId, 1);
+        mostrarSucesso("✅ Conta criada! Entrando no jogo...");
       }
 
-      window.location.href = "index.html";
+      setTimeout(() => { window.location.href = "index.html"; }, 1200);
     }
 
     function mostrarErro(msg) {
-      const el = document.getElementById("errorMsg");
-      el.textContent = msg;
-      setTimeout(() => { el.textContent = ""; }, 3000);
+      document.getElementById("errorMsg").textContent = msg;
+      setTimeout(() => { document.getElementById("errorMsg").textContent = ""; }, 3000);
+    }
+
+    function mostrarSucesso(msg) {
+      document.getElementById("successMsg").textContent = msg;
     }
   </script>
 </body>
